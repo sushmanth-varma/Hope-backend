@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .user-info img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 20px;
+            border: 3px solid #4CAF50;
+        }
+        .user-details h2 {
+            margin: 0;
+            color: #333;
+        }
+        .user-details p {
+            margin: 5px 0 0;
+            color: #666;
+        }
+        .settings-menu {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        .settings-menu li {
+            border-bottom: 1px solid #eee;
+        }
+        .settings-menu li:last-child {
+            border-bottom: none;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.3s;
+        }
+        .menu-item:hover {
+            background-color: #f9f9f9;
+        }
+        .menu-item i {
+            margin-right: 10px;
+            color: #4CAF50;
+        }
+        .menu-item .arrow {
+            color: #999;
+        }
+        .version {
+            padding: 15px 20px;
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 80%;
+            max-width: 500px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background-color: #45a049;
+        }
+        .btn-secondary {
+            background-color: #f44336;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover {
+            background-color: #d32f2f;
+        }
+        .donation-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .donation-item:last-child {
+            border-bottom: none;
+        }
+        .donation-type {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .donation-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .status-pending {
+            background-color: #FFC107;
+            color: #333;
+        }
+        .status-completed {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .error-message {
+            color: #f44336;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        .success-message {
+            color: #4CAF50;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Settings</h1>
+        </div>
+        
+        <div class="user-info">
+            <img id="profile-photo" src="default-profile.jpg" alt="Profile Photo">
+            <div class="user-details">
+                <h2 id="username">John Doe</h2>
+                <p id="user-role">Administrator</p>
+            </div>
+        </div>
+        
+        <ul class="settings-menu">
+            <li>
+                <a href="#" class="menu-item" onclick="openEditProfileModal()">
+                    <div>
+                        <i class="fas fa-user-edit"></i>
+                        Edit Profile
+                    </div>
+                    <i class="fas fa-chevron-right arrow"></i>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="menu-item" onclick="openChangePasswordModal()">
+                    <div>
+                        <i class="fas fa-lock"></i>
+                        Change Password
+                    </div>
+                    <i class="fas fa-chevron-right arrow"></i>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="menu-item" onclick="openMyDonationsModal()">
+                    <div>
+                        <i class="fas fa-hand-holding-heart"></i>
+                        My Donations
+                    </div>
+                    <i class="fas fa-chevron-right arrow"></i>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="menu-item" onclick="openHelpSupportModal()">
+                    <div>
+                        <i class="fas fa-question-circle"></i>
+                        Help & Support
+                    </div>
+                    <i class="fas fa-chevron-right arrow"></i>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="version">
+            Version 1.0.0
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editProfileModal')">&times;</span>
+            <h2>Edit Profile</h2>
+            <form id="editProfileForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-photo-upload">Profile Photo</label>
+                    <input type="file" id="profile-photo-upload" name="profile_photo" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editProfileModal')">Cancel</button>
+                </div>
+                <div id="editProfileMessage" class="success-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('changePasswordModal')">&times;</span>
+            <h2>Change Password</h2>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="current-password">Current Password</label>
+                    <input type="password" id="current-password" name="current_password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" name="new_password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input type="password" id="confirm-password" name="confirm_password" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">Change Password</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('changePasswordModal')">Cancel</button>
+                </div>
+                <div id="changePasswordMessage" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Donations Modal -->
+    <div id="myDonationsModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close" onclick="closeModal('myDonationsModal')">&times;</span>
+            <h2>My Donations</h2>
+            <div id="donationsList">
+                <!-- Donations will be loaded here -->
+                <p>Loading your donations...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help & Support Modal -->
+    <div id="helpSupportModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('helpSupportModal')">&times;</span>
+            <h2>Help & Support</h2>
+            <div id="supportInfo">
+                <p><strong>Version:</strong> <span id="appVersion">1.0.0</span></p>
+                <p><strong>Support Email:</strong> support@yourorganization.org</p>
+                <p><strong>Support Phone:</strong> +1 (123) 456-7890</p>
+            </div>
+            <hr>
+            <h3>Contact Support</h3>
+            <form id="supportForm">
+                <div class="form-group">
+                    <label for="support-subject">Subject</label>
+                    <input type="text" id="support-subject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="support-message">Message</label>
+                    <textarea id="support-message" name="message" required></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">Submit Request</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('helpSupportModal')">Cancel</button>
+                </div>
+                <div id="supportMessage" class="success-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Load user data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // In a real app, you would fetch this from your backend
+            // For demo purposes, we'll use sessionStorage
+            const userData = JSON.parse(sessionStorage.getItem('userData')) || {
+                name: 'John Doe',
+                role: 'Administrator',
+                profilePhoto: 'default-profile.jpg'
+            };
+            
+            document.getElementById('username').textContent = userData.name;
+            document.getElementById('user-role').textContent = userData.role;
+            document.getElementById('profile-photo').src = userData.profilePhoto;
+            document.getElementById('name').value = userData.name;
+        });
+
+        // Modal functions
+        function openEditProfileModal() {
+            document.getElementById('editProfileModal').style.display = 'block';
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'block';
+        }
+
+        function openMyDonationsModal() {
+            document.getElementById('myDonationsModal').style.display = 'block';
+            loadDonations();
+        }
+
+        function openHelpSupportModal() {
+            document.getElementById('helpSupportModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Form submissions
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            // Simulate AJAX call to backend
+            setTimeout(() => {
+                // In a real app, you would use fetch() to send to your PHP backend
+                const name = formData.get('name');
+                const fileInput = document.getElementById('profile-photo-upload');
+                
+                // Update UI with new data
+                document.getElementById('username').textContent = name;
+                if (fileInput.files.length > 0) {
+                    const newPhoto = URL.createObjectURL(fileInput.files[0]);
+                    document.getElementById('profile-photo').src = newPhoto;
+                    
+                    // Update session storage
+                    const userData = JSON.parse(sessionStorage.getItem('userData')) || {};
+                    userData.profilePhoto = newPhoto;
+                    sessionStorage.setItem('userData', JSON.stringify(userData));
+                }
+                
+                // Update name in session storage
+                const userData = JSON.parse(sessionStorage.getItem('userData')) || {};
+                userData.name = name;
+                sessionStorage.setItem('userData', JSON.stringify(userData));
+                
+                document.getElementById('editProfileMessage').textContent = 'Profile updated successfully!';
+                document.getElementById('editProfileMessage').className = 'success-message';
+                
+                // Clear message after 3 seconds
+                setTimeout(() => {
+                    document.getElementById('editProfileMessage').textContent = '';
+                }, 3000);
+            }, 1000);
+        });
+
+        document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            const messageElement = document.getElementById('changePasswordMessage');
+            
+            // Validation
+            if (newPassword !== confirmPassword) {
+                messageElement.textContent = 'New password and confirm password do not match';
+                messageElement.className = 'error-message';
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                messageElement.textContent = 'Password must be at least 8 characters long';
+                messageElement.className = 'error-message';
+                return;
+            }
+            
+            // Simulate AJAX call to backend
+            setTimeout(() => {
+                // In a real app, you would use fetch() to send to your PHP backend
+                messageElement.textContent = 'Password changed successfully!';
+                messageElement.className = 'success-message';
+                
+                // Clear form and message after 3 seconds
+                setTimeout(() => {
+                    this.reset();
+                    messageElement.textContent = '';
+                    closeModal('changePasswordModal');
+                }, 3000);
+            }, 1000);
+        });
+
+        function loadDonations() {
+            // Simulate loading donations from backend
+            setTimeout(() => {
+                // In a real app, you would fetch this from your PHP backend
+                const donations = [
+                    {
+                        id: 1,
+                        donation_type: 'Monetary',
+                        cause: 'Education Fund',
+                        amount: 100.00,
+                        status: 'completed',
+                        date: '2023-05-15'
+                    },
+                    {
+                        id: 2,
+                        donation_type: 'Material',
+                        item_description: 'School supplies',
+                        quantity: 5,
+                        cause: 'Children Charity',
+                        status: 'pending',
+                        date: '2023-06-20'
+                    }
+                ];
+                
+                const donationsList = document.getElementById('donationsList');
+                donationsList.innerHTML = '';
+                
+                if (donations.length === 0) {
+                    donationsList.innerHTML = '<p>You have not made any donations yet.</p>';
+                    return;
+                }
+                
+                donations.forEach(donation => {
+                    const donationItem = document.createElement('div');
+                    donationItem.className = 'donation-item';
+                    
+                    let donationHTML = `
+                        <div class="donation-type">${donation.donation_type} Donation</div>
+                        <div><strong>Cause:</strong> ${donation.cause}</div>
+                    `;
+                    
+                    if (donation.donation_type === 'Monetary') {
+                        donationHTML += `<div><strong>Amount:</strong> $${donation.amount.toFixed(2)}</div>`;
+                    } else {
+                        donationHTML += `
+                            <div><strong>Items:</strong> ${donation.item_description}</div>
+                            <div><strong>Quantity:</strong> ${donation.quantity}</div>
+                        `;
+                    }
+                    
+                    donationHTML += `
+                        <div><strong>Date:</strong> ${donation.date}</div>
+                        <div><strong>Status:</strong> 
+                            <span class="donation-status status-${donation.status}">
+                                ${donation.status.charAt(0).toUpperCase() + donation.status.slice(1)}
+                            </span>
+                        </div>
+                    `;
+                    
+                    donationItem.innerHTML = donationHTML;
+                    donationsList.appendChild(donationItem);
+                });
+            }, 500);
+        }
+
+        document.getElementById('supportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const subject = document.getElementById('support-subject').value;
+            const message = document.getElementById('support-message').value;
+            
+            // Simulate AJAX call to backend
+            setTimeout(() => {
+                // In a real app, you would use fetch() to send to your PHP backend
+                document.getElementById('supportMessage').textContent = 'Your support request has been submitted. We will contact you soon.';
+                document.getElementById('supportMessage').className = 'success-message';
+                
+                // Clear form and message after 3 seconds
+                setTimeout(() => {
+                    this.reset();
+                    document.getElementById('supportMessage').textContent = '';
+                    closeModal('helpSupportModal');
+                }, 3000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
